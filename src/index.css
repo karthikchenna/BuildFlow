@@ -1,0 +1,115 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+:root {
+  --gold-highlight: #e8c56a;
+  --gold-mid: #c48932;
+  --gold-deep: #8f5a20;
+  --ink: #1c140c;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: #f7f5f2;
+  color: #1a1816;
+}
+
+a {
+  text-decoration: none;
+}
+
+/* Metallic gold, matched to the BuildFlow wordmark. Darker stops keep it readable on light backgrounds. */
+.text-gold,
+h1 .text-brand-600,
+h2 .text-brand-600 {
+  background-image: linear-gradient(105deg, #6e4514 0%, #b07028 34%, #f0d48a 52%, #c48932 70%, #7a4e16 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-gold {
+  background-image: linear-gradient(135deg, #f3d78a 0%, #d4a24a 40%, #a56b22 100%);
+  color: #1c140c;
+}
+
+.bg-gold-soft {
+  background-image: linear-gradient(165deg, #fffdf8 0%, #f8edd6 58%, #f0ddb4 100%);
+}
+
+.tile-icon {
+  background-image: linear-gradient(145deg, #f3d78a 0%, #c48932 46%, #8f5a20 100%);
+  color: #1c140c;
+  box-shadow: 0 8px 20px rgba(143, 90, 32, 0.22);
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(176, 112, 40, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(176, 112, 40, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-dots {
+  background-image: radial-gradient(rgba(110, 110, 110, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.bg-mesh {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(212, 162, 74, 0.18), transparent),
+    radial-gradient(ellipse 60% 40% at 85% 100%, rgba(142, 142, 142, 0.1), transparent),
+    radial-gradient(ellipse 50% 30% at 8% 60%, rgba(176, 112, 40, 0.08), transparent);
+}
+
+.bg-mesh-dark {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(196, 137, 50, 0.22), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(232, 197, 106, 0.08), transparent),
+    radial-gradient(ellipse 50% 30% at 10% 50%, rgba(110, 110, 110, 0.12), transparent);
+}
+
+.reveal {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #efece7;
+}
+::-webkit-scrollbar-thumb {
+  background: #c48932;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8f5a20;
+}
+
+*:focus-visible {
+  outline: 2px solid #c48932;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #f0ddb4;
+  color: #3a2410;
+}
+
+.font-display {
+  font-family: 'Playfair Display', Georgia, serif;
+}
