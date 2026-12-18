@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation, HashRouter } from 'react-router-dom'
 import { Header, Footer } from './components'
 import {
   Home,
@@ -46,7 +46,8 @@ function App() {
   }, [])
 
   return (
-    <BrowserRouter>
+    // <BrowserRouter>
+    <HashRouter>
       <ScrollToTop />
       <div className="min-h-screen flex flex-col">      
         <Header />
@@ -71,7 +72,8 @@ function App() {
         </main>
         <Footer />
       </div>
-    </BrowserRouter>
+    {/* </BrowserRouter> */}
+    </HashRouter>
   )
 }
 
