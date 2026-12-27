@@ -17,6 +17,7 @@ import {
   NotFound,
   ThankYou,
   Careers,
+  Admin,
 } from './pages'
 
 function ScrollToTop() {
@@ -67,6 +68,7 @@ function App() {
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/thank-you" element={<ThankYou />} />
+            <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
