@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Section, Button } from '../components'
+import { supabase } from '../../backend/supabaseClient'
 
 const services = [
   'AI Workflow Automation',
@@ -29,6 +30,12 @@ export default function Contact() {
     if (!formData.email.trim()) newErrors.email = 'Email is required'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = 'Invalid email format'
     if (!formData.message.trim()) newErrors.message = 'Message is required'
+    if (!formData.phone.trim()) newErrors.phone = 'Phone number is required'
+    else {
+      const digits = formData.phone.replace(/\D/g, '')
+      if (/[^\d\s()+.-]/.test(formData.phone)) newErrors.phone = 'Phone number can only contain digits and formatting characters (+, -, parentheses)'
+      else if (digits.length < 10) newErrors.phone = 'Phone number must be at least 10 digits'
+    }
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
@@ -39,21 +46,24 @@ export default function Contact() {
 
     setStatus('submitting')
     try {
-      const lines = [
-        `Name: ${formData.name}`,
-        `Email: ${formData.email}`,
-        `Phone: ${formData.phone || '—'}`,
-        `Company: ${formData.company || '—'}`,
-        `Service: ${formData.service || '—'}`,
-        `Budget: ${formData.budget || '—'}`,
-        '',
-        formData.message,
-      ]
-      const href = `mailto:agencybuildflowai@gmail.com?subject=${encodeURIComponent(`Project inquiry from ${formData.name}`)}&body=${encodeURIComponent(lines.join('\n'))}`
-      window.location.href = href
+      const { error } = await supabase.from('contact_submissions').insert([
+        {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          company: formData.company || null,
+          service: formData.service || null,
+          message: formData.message,
+        },
+      ])
+
+      if (error) throw error
+
       setStatus('success')
       setFormData({ name: '', email: '', phone: '', company: '', service: '', budget: '', message: '' })
-    } catch {
+    } catch (err) {
+      console.error('Supabase insert error:', err)
+      setErrors(prev => ({ ...prev, submit: err?.message || 'Something went wrong' }))
       setStatus('error')
     }
   }
@@ -136,14 +146,18 @@ export default function Contact() {
               <div className="pt-4 border-t border-gray-100">
                 <h3 className="font-semibold text-gray-900">Follow Us</h3>
                 <div className="mt-4 flex gap-4">
-                  <a href="https://instagram.com/buildflow_agency" target="_blank" rel="noopener noreferrer" className="h-10 w-10 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center hover:bg-brand-600 hover:text-white transition-colors" aria-label="Instagram">
-                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-.126-.128-.252-.255-.378-.383 1.299-1.733 2.438-3.792 2.946-6.106.103-.485.175-1.017.175-1.582 0-.525-.052-1.01-.147-1.485-.17-.846-.678-1.532-1.378-1.955-.145-.089-.276-.2-.418-.336-.561-.546-1.206-1.177-1.977-1.912-.18-.166-.368-.318-.54-.482-.085-.083-.173-.164-.25-.25-.134-.148-.265-.311-.395-.486-.245-.325-.51-.676-.796-1.031-.56-.692-1.204-1.364-1.955-1.932-.136-.108-.288-.204-.44-.286-.292-.157-.6-.301-.93-.43-.475-.193-.99-.364-1.52-.518-.075-.023-.146-.04-.224-.056-.797-.17-1.607-.31-2.418-.43-.18-.032-.356-.058-.54-.08-.561-.075-1.127-.144-1.694-.2-.548-.055-1.1-.101-1.666-.155-.122-.012-.24-.025-.363-.034z"/></svg>
+                  <a href="https://instagram.com/buildflow_agency" target="_blank" rel="noopener noreferrer" className="h-10 w-10 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-brand-100 hover:text-brand-600 transition-colors" aria-label="Instagram">                    
+                    <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" />
+                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </svg>
                   </a>
                   <a href="https://twitter.com/buildflowagency" target="_blank" rel="noopener noreferrer" className="h-10 w-10 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-brand-100 hover:text-brand-600 transition-colors" aria-label="Twitter">
-                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/></svg>
+                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z" /></svg>
                   </a>
                   <a href="https://linkedin.com/company/buildflow-agency" target="_blank" rel="noopener noreferrer" className="h-10 w-10 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-brand-100 hover:text-brand-600 transition-colors" aria-label="LinkedIn">
-                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" /></svg>
                   </a>
                 </div>
               </div>
@@ -174,9 +188,8 @@ export default function Contact() {
                           name="name"
                           value={formData.name}
                           onChange={handleChange}
-                          className={`w-full px-4 py-3 rounded-lg border ${
-                            errors.name ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-brand-500 focus:ring-brand-500'
-                          } focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors`}
+                          className={`w-full px-4 py-3 rounded-lg border ${errors.name ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-brand-500 focus:ring-brand-500'
+                            } focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors`}
                           placeholder="John Doe"
                           aria-invalid={errors.name ? 'true' : 'false'}
                           aria-describedby={errors.name ? 'name-error' : undefined}
@@ -191,9 +204,8 @@ export default function Contact() {
                           name="email"
                           value={formData.email}
                           onChange={handleChange}
-                          className={`w-full px-4 py-3 rounded-lg border ${
-                            errors.email ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-brand-500 focus:ring-brand-500'
-                          } focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors`}
+                          className={`w-full px-4 py-3 rounded-lg border ${errors.email ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-brand-500 focus:ring-brand-500'
+                            } focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors`}
                           placeholder="john@company.com"
                           aria-invalid={errors.email ? 'true' : 'false'}
                           aria-describedby={errors.email ? 'email-error' : undefined}
@@ -204,16 +216,20 @@ export default function Contact() {
 
                     <div className="grid sm:grid-cols-2 gap-6">
                       <div>
-                        <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                        <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">Phone *</label>
                         <input
                           type="tel"
                           id="phone"
                           name="phone"
                           value={formData.phone}
                           onChange={handleChange}
-                          className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-brand-500 focus:ring-brand-500 focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors"
+                          className={`w-full px-4 py-3 rounded-lg border ${errors.phone ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-brand-500 focus:ring-brand-500'
+                            } focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors`}
                           placeholder="+91 98765 43210"
+                          aria-invalid={errors.phone ? 'true' : 'false'}
+                          aria-describedby={errors.phone ? 'phone-error' : undefined}
                         />
+                        {errors.phone && <p id="phone-error" className="mt-1 text-sm text-red-600">{errors.phone}</p>}
                       </div>
                       <div>
                         <label htmlFor="company" className="block text-sm font-medium text-gray-700 mb-1">Company</label>
@@ -270,9 +286,8 @@ export default function Contact() {
                         value={formData.message}
                         onChange={handleChange}
                         rows={5}
-                        className={`w-full px-4 py-3 rounded-lg border ${
-                          errors.message ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-brand-500 focus:ring-brand-500'
-                        } focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors resize-none`}
+                        className={`w-full px-4 py-3 rounded-lg border ${errors.message ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-brand-500 focus:ring-brand-500'
+                          } focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors resize-none`}
                         placeholder="Tell us about your project, goals, timeline, and any specific requirements..."
                         aria-invalid={errors.message ? 'true' : 'false'}
                         aria-describedby={errors.message ? 'message-error' : undefined}
